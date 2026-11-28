@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard | Agrihydro Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .input-group label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: 1px;
+        }
+        .input-group input {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            color: white;
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.3s;
+        }
+        .input-group input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.2);
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--accent);
+            color: var(--bg-dark);
+            border: none;
+            border-radius: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.5rem;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 210, 255, 0.4);
+        }
+        .location-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-top: 1rem;
+            padding: 0.7rem 1rem;
+            background: rgba(0, 210, 255, 0.06);
+            border: 1px solid rgba(0, 210, 255, 0.2);
+            border-radius: 10px;
+            transition: all 0.4s ease;
+        }
+        .location-badge i {
+            color: var(--accent);
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .location-badge .loc-inner {
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+            overflow: hidden;
+        }
+        .location-badge .loc-label {
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: var(--accent);
+            opacity: 0.7;
+            text-transform: uppercase;
+        }
+        .location-badge .loc-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: white;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+        .telemetry-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 0.6rem 0.8rem;
+        }
+        .telemetry-item span {
+            font-size: 0.65rem;
+            opacity: 0.5;
+            display: block;
+            text-transform: uppercase;
+        }
+        .telemetry-item strong {
+            font-size: 0.95rem;
+            color: var(--accent);
+        }
+        .loading-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(0, 210, 255, 0.1);
+            border-top: 5px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* AI Subsurface Simulator & Planner Styles */
+        .simulator-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 1.5rem;
+            margin-top: 1.2rem;
+        }
+        @media (max-width: 968px) {
+            .simulator-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .planner-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+        }
+        .planner-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 0.8rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            transition: all 0.3s ease;
+        }
+        .planner-item:hover {
+            background: rgba(0, 210, 255, 0.04);
+            border-color: rgba(0, 210, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        .planner-item span {
+            font-size: 0.65rem;
+            opacity: 0.6;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .planner-item strong {
+            font-size: 1.15rem;
+            color: white;
+            font-weight: 800;
+        }
+        .planner-item strong.highlight {
+            color: var(--accent);
+        }
+        .crop-advisory-card {
+            background: rgba(0, 210, 255, 0.01);
+            border: 1.5px dashed rgba(0, 210, 255, 0.2);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .crop-badge-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.3rem;
+        }
+        .crop-badge {
+            background: rgba(16, 185, 129, 0.12);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 20px;
+            padding: 0.3rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .crop-badge.warning {
+            background: rgba(245, 158, 11, 0.12);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.25);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner"></div>
+        <h3 style="color: white; font-weight: 600; letter-spacing: 1px;">Querying Earth Engine Satellites...</h3>
+        <p style="color: #94a3b8; font-size: 0.8rem; opacity: 0.7;">Fetching real-time NDVI, NDWI, soil moisture, and precipitation data.</p>
+    </div>
+
+    <!-- Wave Background -->
+    <div class="ocean-bg">
+        <svg class="waves" viewBox="0 24 150 28" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" /></defs>
+            <g class="parallax">
+                <use xlink:href="#gentle-wave" x="48" y="0" />
+                <use xlink:href="#gentle-wave" x="48" y="3" />
+                <use xlink:href="#gentle-wave" x="48" y="5" />
+                <use xlink:href="#gentle-wave" x="48" y="7" />
+            </g>
+        </svg>
+    </div>
+
+    <nav>
+        <a href="/" class="logo"><i class="fas fa-seedling"></i> AGRIHYDRO MONITOR</a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard" style="color:var(--accent); opacity:1;">Dashboard</a>
+            <a href="/about">About</a>
+            <a href="/architecture">Architecture</a>
+        </div>
+    </nav>
+
+    <div class="grid-container" style="grid-template-columns: 1fr 1fr 2fr;">
+        <!-- Card 1: Input Coordinates -->
+        <div class="card">
+            <h3>Target Coordinate Location</h3>
+            <p style="font-size: 0.75rem; opacity: 0.5; margin-bottom: 1.5rem;">Enter geographic coordinates to analyze aquifer state.</p>
+            <form id="coordinate-form">
+                <div class="input-group">
+                    <label for="latitude">Latitude</label>
+                    <input type="number" id="latitude" name="latitude" step="any" min="-90" max="90" value="12.9716" required>
+                </div>
+                <div class="input-group">
+                    <label for="longitude">Longitude</label>
+                    <input type="number" id="longitude" name="longitude" step="any" min="-180" max="180" value="77.5946" required>
+                </div>
+                <button type="submit" class="btn-submit">Analyze Aquifer <i class="fas fa-magnifying-glass-location" style="margin-left:5px;"></i></button>
+            </form>
+            <!-- Reverse-geocoded location name -->
+            <div class="location-badge" id="location-badge" style="display:none;">
+                <i class="fas fa-location-dot"></i>
+                <div class="loc-inner">
+                    <span class="loc-label">Detected Location</span>
+                    <span class="loc-name" id="loc-name">--</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: Prediction Gauge -->
+        <div class="card text-center">
+            <p style="font-size: 0.7rem; letter-spacing: 2px; color: var(--accent);">PREDICTED DEPTH RANGE</p>
+            <div class="psi-badge" id="psi-circle"><span id="psi-num">--</span></div>
+            <h4 id="psi-status">NOMINAL WATER TABLE</h4>
+        </div>
+
+        <!-- Card 3: Severity & Classification -->
+        <div class="card">
+            <i class="fas fa-shield-halved" style="font-size: 1.5rem; color: var(--accent);"></i>
+            <p style="font-size: 0.7rem; margin-top: 1rem;">EARLY WARNING DECISION</p>
+            <h2 id="decision-status" style="color: var(--accent); margin: 0.5rem 0; font-size: 1.5rem;">Awaiting input...</h2>
+            <p id="decision-desc" style="font-size: 0.8rem; opacity: 0.7; line-height: 1.4;"></p>
+        </div>
+    </div>
+
+    <!-- Real-time Satellite Telemetry Grid -->
+    <div class="grid-container" style="grid-template-columns: 1fr;">
+        <div class="card">
+            <h3>Real-Time Satellite Telemetry (Google Earth Engine)</h3>
+            <div class="telemetry-grid">
+                <div class="telemetry-item">
+                    <span>RootZone Soil Moisture</span>
+                    <strong id="val-moisture">--</strong>
+                </div>
+                <div class="telemetry-item">
+                    <span>NDVI (Vegetation Index)</span>
+                    <strong id="val-ndvi">--</strong>
+                </div>
+                <div class="telemetry-item">
+                    <span>NDWI (Water Index)</span>
+                    <strong id="val-ndwi">--</strong>
+                </div>
+                <div class="telemetry-item">
+                    <span>Precipitation (30d)</span>
+                    <strong id="val-precip-30">-- mm</strong>
+                </div>
+                <div class="telemetry-item">
+                    <span>Precipitation (90d)</span>
+                    <strong id="val-precip-90">-- mm</strong>
+                </div>
+                <div class="telemetry-item">
+                    <span>Precipitation (180d)</span>
+                    <strong id="val-precip-180">-- mm</strong>
+                </div>
+                <div class="telemetry-item">
+                    <span>Elevation</span>
+                    <strong id="val-elevation">-- m</strong>
+                </div>
+                <div class="telemetry-item">
+                    <span>Slope Angle</span>
+                    <strong id="val-slope">-- deg</strong>
+                </div>
+                <div class="telemetry-item">
+                    <span>Clay Content</span>
+                    <strong id="val-clay">-- %</strong>
+                </div>
+                <div class="telemetry-item">
+                    <span>Air Temperature</span>
+                    <strong id="val-temp">-- K</strong>
+                </div>
+                <div class="telemetry-item">
+                    <span>Land Cover IGBP Class</span>
+                    <strong id="val-landcover">--</strong>
+                </div>
+                <div class="telemetry-item">
+                    <span>Satellite API Status</span>
+                    <strong id="val-api-status" style="color:#ef4444;">OFFLINE</strong>
+                </div>
+            </div>
+        </div>
+    <!-- AI Subsurface Simulator & Agricultural Water Planner -->
+    <div class="grid-container" style="grid-template-columns: 1fr;">
+        <div class="card">
+            <h3>AI Subsurface Simulator & Agricultural Water Planner</h3>
+            <p style="font-size: 0.75rem; opacity: 0.5; margin-bottom: 1rem;">Real-time geological cross-section simulation & aquifer yield analytics modeled from satellite parameters.</p>
+            <div class="simulator-grid">
+                <!-- Left: Interactive Canvas rendering -->
+                <div style="position:relative; width:100%; height:320px; min-height:300px;">
+                    <canvas id="subsurfaceCanvas" style="width:100%; height:100%; border-radius:12px; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--glass-border);"></canvas>
+                </div>
+                <!-- Right: Hydro-Advisor & Sustainability analytics -->
+                <div>
+                    <div class="planner-metrics">
+                        <div class="planner-item">
+                            <span>Pumping Hours Limit</span>
+                            <strong id="plan-pump-limit">-- hrs/day</strong>
+                        </div>
+                        <div class="planner-item">
+                            <span>Recharge Infiltration Delay</span>
+                            <strong id="plan-recharge-delay">-- days</strong>
+                        </div>
+                        <div class="planner-item">
+                            <span>Target Drilling Depth</span>
+                            <strong id="plan-drill-depth" class="highlight">-- m</strong>
+                        </div>
+                        <div class="planner-item">
+                            <span>Energy Cost Surcharge</span>
+                            <strong id="plan-energy-surcharge" style="color:var(--yellow);">--</strong>
+                        </div>
+                    </div>
+                    <!-- Smart Crop Advisory box -->
+                    <div class="crop-advisory-card">
+                        <span style="font-size: 0.7rem; font-weight: 700; color: var(--accent); letter-spacing: 1px; text-transform: uppercase;">
+                            <i class="fas fa-leaf" style="margin-right: 5px;"></i> Dynamic Crop Advisory Plan
+                        </span>
+                        <p id="plan-crop-text" style="font-size: 0.8rem; opacity: 0.8; line-height: 1.4; margin-top: 0.2rem;">
+                            Calculating soil clay fraction and water table range to optimize crop rotation...
+                        </p>
+                        <div class="crop-badge-container" id="plan-crop-badges">
+                            <!-- Badges will be injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="grid-container" style="grid-template-columns: 2fr 1fr;">
+        <!-- Live GEE CHIRPS history chart -->
+        <div class="card">
+            <h3>Precipitation Telemetry Stream (Last 6 Months)</h3>
+            <canvas id="liveChart" height="120"></canvas>
+        </div>
+        <!-- Seasonal predicted trend chart -->
+        <div class="card">
+            <h3>AI Water Table Forecast (Next 6 Months)</h3>
+            <canvas id="predChart" height="200"></canvas>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

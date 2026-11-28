@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Architecture | Agrihydro Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="ocean-bg"></div>
+    <nav>
+        <a href="/" class="logo"><i class="fas fa-sitemap"></i> AGRIHYDRO MONITOR</a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/about">About</a>
+            <a href="/architecture" style="color:var(--accent); opacity:1;">Architecture</a>
+        </div>
+    </nav>
+
+    <section class="content-section" style="text-align: center;">
+        <h2 style="margin-bottom: 3rem;">System Integration Flow</h2>
+        <div style="display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 2rem;">
+            <div class="card" style="width: 250px; height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                <i class="fas fa-satellite-dish" style="font-size: 3rem; color: var(--accent); margin-bottom: 1rem;"></i>
+                <h3>GEE Satellites</h3>
+                <p style="font-size:0.8rem; opacity:0.7; margin-top:0.3rem;">Real-time Telemetry Retrieval</p>
+            </div>
+            <i class="fas fa-arrow-right" style="font-size: 2rem; opacity: 0.3;"></i>
+            <div class="card" style="width: 250px; height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                <i class="fas fa-brain" style="font-size: 3rem; color: var(--accent); margin-bottom: 1rem;"></i>
+                <h3>XGBoost & KNN</h3>
+                <p style="font-size:0.8rem; opacity:0.7; margin-top:0.3rem;">Aquifer Level Prediction</p>
+            </div>
+            <i class="fas fa-arrow-right" style="font-size: 2rem; opacity: 0.3;"></i>
+            <div class="card" style="width: 250px; height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                <i class="fas fa-desktop" style="font-size: 3rem; color: var(--accent); margin-bottom: 1rem;"></i>
+                <h3>Dashboard</h3>
+                <p style="font-size:0.8rem; opacity:0.7; margin-top:0.3rem;">Early Warning & Forecasts</p>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

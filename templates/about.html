@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>About | Agrihydro Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="ocean-bg"></div>
+    <nav>
+        <a href="/" class="logo"><i class="fas fa-seedling"></i> AGRIHYDRO MONITOR</a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/about" style="color:var(--accent); opacity:1;">About</a>
+            <a href="/architecture">Architecture</a>
+        </div>
+    </nav>
+
+    <section class="content-section">
+        <div class="card">
+            <h1>Our Mission</h1>
+            <p style="margin: 1.5rem 0; line-height: 1.6;">Agrihydro Monitor is designed to safeguard agricultural freshwater resources by providing early warning predictions of groundwater table depletion. By combining Google Earth Engine satellite telemetry with optimized XGBoost machine learning algorithms, we analyze local soil, topography, and weather to forecast aquifer levels and help guide sustainable water extraction policies.</p>
+            <div class="grid-container" style="padding: 0; margin-top: 2rem;">
+                <div><i class="fas fa-microscope" style="font-size: 2rem; color: var(--accent); margin-bottom: 0.5rem;"></i><h3>AI Prediction</h3><p style="opacity:0.7; font-size:0.85rem; margin-top:0.3rem;">Predicting water table depth using optimized XGBoost trees.</p></div>
+                <div><i class="fas fa-satellite" style="font-size: 2rem; color: var(--accent); margin-bottom: 0.5rem;"></i><h3>Satellite Telemetry</h3><p style="opacity:0.7; font-size:0.85rem; margin-top:0.3rem;">Real-time observations from SMAP, MODIS, and CHIRPS.</p></div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

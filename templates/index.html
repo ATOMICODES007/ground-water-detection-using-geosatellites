@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Agrihydro Monitor | Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="ocean-bg">
+        <svg class="waves" viewBox="0 24 150 28" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" /></defs>
+            <g class="parallax"><use xlink:href="#gentle-wave" x="48" y="0" /><use xlink:href="#gentle-wave" x="48" y="3" /><use xlink:href="#gentle-wave" x="48" y="5" /><use xlink:href="#gentle-wave" x="48" y="7" /></g>
+        </svg>
+    </div>
+
+    <nav>
+        <a href="/" class="logo"><i class="fas fa-seedling"></i> AGRIHYDRO MONITOR</a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/about">About</a>
+            <a href="/architecture">Architecture</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1 style="background: linear-gradient(to bottom, #fff, #4de2ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Groundwater Monitoring<br>Through AI</h1>
+        <p style="color: #94a3b8; max-width: 600px; margin: 1.5rem 0 2.5rem;">Aquifer depletion prediction and agricultural early warning system using Google Earth Engine telemetry and XGBoost.</p>
+        <a href="/dashboard" class="btn-primary">Command Center <i class="fas fa-arrow-right"></i></a>
+    </section>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
